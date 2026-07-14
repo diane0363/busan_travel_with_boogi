@@ -23,6 +23,6 @@ async function handleSend() {
         {{ msg.content }}
       </p>
     </div>
-    <input v-model="input" @keyup.enter="handleSend" placeholder="부산 여행에 대해 물어보세요" />
+    <input v-model="input" placeholder="부산 여행에 대해 물어보세요" @keyup.enter="handleSend" />
   </div>
 </template>

@@ -1,10 +1,14 @@
 <script setup>
 import AppHeader from '@/components/common/AppHeader.vue'
-import ChatFloatingButton from '@/components/chat/ChatFloatingButton.vue'
+import AppFooter from '@/components/common/AppFooter.vue'
 </script>
 
 <template>
-  <AppHeader />
-  <RouterView />
-  <ChatFloatingButton />
+  <div id="app">
+    <AppHeader />
+    <main class="app-main">
+      <RouterView />
+    </main>
+    <AppFooter />
+  </div>
 </template>

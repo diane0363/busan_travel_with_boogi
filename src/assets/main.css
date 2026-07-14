@@ -1,10 +1,87 @@
-* {
-  box-sizing: border-box;
+.app-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px;
 }
-
-body {
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-header h1 {
   margin: 0;
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #f8f9fa;
-  color: #212529;
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: #666;
+}
+.primary-btn,
+.secondary-btn {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.primary-btn {
+  background: #2d6cdf;
+  color: white;
+}
+.secondary-btn {
+  background: #f0f0f0;
+}
+.board-search input,
+.board-form input,
+.board-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.board-form label {
+  display: block;
+  margin-bottom: 16px;
+}
+.board-list-items {
+  display: grid;
+  gap: 12px;
+}
+.board-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+}
+.board-item-main {
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+}
+.board-meta {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 0.95rem;
+}
+.board-excerpt {
+  margin: 12px 0 0;
+  color: #444;
+}
+.board-detail {
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+}
+.detail-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
 }

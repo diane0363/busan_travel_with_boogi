@@ -77,7 +77,10 @@ onMounted(() => {
     <header class="page-header hero-header">
       <div class="hero-overlay">
         <div class="hero-content">
-          <h1>부산 여행 대시보드</h1>
+          <div class="hero-title-row">
+            <h1>부산 여행 대시보드</h1>
+            <img src="/부기.png" alt="부기" class="hero-bugi" />
+          </div>
           <p class="hero-subtitle">부산 명소와 맛집을 한눈에 확인하세요</p>
         </div>
 

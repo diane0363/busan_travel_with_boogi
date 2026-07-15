@@ -847,3 +847,22 @@ body {
   font-size: 1rem;
   box-sizing: border-box;
 }
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-bugi {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

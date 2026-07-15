@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BoardDetail from '@/components/board/BoardDetail.vue'
 import DeleteConfirmModal from '@/components/board/DeleteConfirmModal.vue'
 import { deletePost, getPostById, increaseViewCount } from '@/utils/storage.js'
+import CommentsSection from '@/components/board/CommentsSection.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,6 +67,9 @@ watch(() => route.params.id, loadPost)
     <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
 
     <BoardDetail :post="post" @edit="handleEdit" @delete="handleDelete" />
+
+    <!-- 댓글 섹션: post가 있을 때만 렌더 -->
+    <CommentsSection v-if="post" :postId="post.id" />
 
     <DeleteConfirmModal
       :visible="showDeleteModal"

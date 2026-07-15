@@ -1,12 +1,12 @@
-<script setup>
-</script>
-
 <template>
   <header class="app-header">
-    <nav>
-      <RouterLink to="/board">게시판</RouterLink>
-      <RouterLink to="/map">지도</RouterLink>
-      <RouterLink to="/calendar">캘린더</RouterLink>
-    </nav>
+    <div class="header-inner">
+      <router-link to="/" class="logo">Busan Travel</router-link>
+      <nav class="nav-links">
+        <router-link to="/">메인</router-link>
+        <router-link to="/board">게시판</router-link>
+        <router-link to="/board/write">글쓰기</router-link>
+      </nav>
+    </div>
   </header>
 </template>

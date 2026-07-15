@@ -6,6 +6,15 @@ import PlaceList from '@/components/map/PlaceList.vue'
 const searchText = ref('')
 const places = ref([])
 const selectedPlaceId = ref(null)
+const selectedCategory = ref('all')
+
+const categoryOptions = [
+  { key: 'all', label: '전체' },
+  { key: 'lodging', label: '숙박' },
+  { key: 'culture', label: '문화시설' },
+  { key: 'shopping', label: '쇼핑' },
+  { key: 'attraction', label: '부산 명소' },
+]
 
 const filteredPlaces = computed(() => {
   const text = searchText.value.toLowerCase()
@@ -18,6 +27,14 @@ const filteredPlaces = computed(() => {
 
     return matchesText
   })
+})
+
+const visiblePlaces = computed(() => {
+  if (selectedCategory.value === 'all') {
+    return filteredPlaces.value
+  }
+
+  return filteredPlaces.value.filter((place) => place.category === selectedCategory.value)
 })
 
 function mapItem(item, index, category, typeLabel) {
@@ -38,21 +55,24 @@ function normalizePlace(items, category, typeLabel) {
 
 async function loadPlaces() {
   try {
-    const [attractionRes, courseRes, cultureRes] = await Promise.all([
+    const [attractionRes, shoppingRes, cultureRes, lodgingRes] = await Promise.all([
       fetch('/data/부산_관광지.json'),
-      fetch('/data/부산_여행코스.json'),
+      fetch('/data/부산_쇼핑.json'),
       fetch('/data/부산_문화시설.json'),
+      fetch('/data/부산_숙박.json'),
     ])
 
     const attractionData = await attractionRes.json()
-    const courseData = await courseRes.json()
+    const shoppingData = await shoppingRes.json()
     const cultureData = await cultureRes.json()
+    const lodgingData = await lodgingRes.json()
 
     const attractionItems = normalizePlace(attractionData.items, 'attraction', '부산 명소')
-    const courseItems = normalizePlace(courseData.items, 'restaurant', '맛집 코스')
-    const cultureItems = normalizePlace(cultureData.items, 'restaurant', '맛집 추천')
+    const shoppingItems = normalizePlace(shoppingData.items, 'shopping', '쇼핑')
+    const cultureItems = normalizePlace(cultureData.items, 'culture', '문화시설')
+    const lodgingItems = normalizePlace(lodgingData.items, 'lodging', '숙박')
 
-    places.value = [...attractionItems, ...courseItems, ...cultureItems]
+    places.value = [...attractionItems, ...shoppingItems, ...cultureItems, ...lodgingItems]
   } catch (error) {
     console.error('데이터 로드 실패:', error)
     places.value = []
@@ -67,6 +87,10 @@ function handleSelectPlace(placeId) {
   selectedPlaceId.value = placeId
 }
 
+function changeCategory(category) {
+  selectedCategory.value = category
+}
+
 onMounted(() => {
   loadPlaces()
 })
@@ -78,10 +102,10 @@ onMounted(() => {
       <div class="hero-overlay">
         <div class="hero-content">
           <div class="hero-title-row">
-            <h1>부산 여행 대시보드</h1>
+            <h1>부기와 함께하는 부산 여행</h1>
             <img src="/부기.png" alt="부기" class="hero-bugi" />
           </div>
-          <p class="hero-subtitle">부산 명소와 맛집을 한눈에 확인하세요</p>
+          <p class="hero-subtitle">부산의 명소와 여행 정보를 한눈에 확인하세요</p>
         </div>
 
         <div class="weather-card">
@@ -98,21 +122,24 @@ onMounted(() => {
       <input
         v-model="searchText"
         type="search"
-        placeholder="명소나 맛집 검색"
+        placeholder="명소나 쇼핑·숙박 검색"
       />
     </section>
 
     <section class="main-layout">
       <PlaceMap
-        :places="filteredPlaces"
+        :places="visiblePlaces"
         :selected-place-id="selectedPlaceId"
+        :categories="categoryOptions"
+        :selected-category="selectedCategory"
         :center="{ lat: 35.1796, lng: 129.0756 }"
         @marker-click="handleMarkerClick"
         @select="handleSelectPlace"
+        @change-category="changeCategory"
       />
 
       <PlaceList
-        :places="filteredPlaces"
+        :places="visiblePlaces"
         :selected-place-id="selectedPlaceId"
         @select="handleSelectPlace"
       />

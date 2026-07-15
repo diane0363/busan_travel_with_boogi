@@ -45,9 +45,11 @@ watch(
       />
 
       <div class="place-text">
-        <div class="place-type">{{ place.typeLabel }}</div>
+        <div v-if="place.typeLabel && place.typeLabel !== '맛집 코스'" class="place-type">
+          {{ place.typeLabel }}
+        </div>
         <h3>{{ place.name }}</h3>
-        <p>{{ place.address }}</p>
+        <p v-if="place.address && place.address !== '주소 없음'">{{ place.address }}</p>
         <div class="place-tags">
           <span v-for="tag in place.tags" :key="tag">{{ tag }}</span>
         </div>

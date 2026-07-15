@@ -837,3 +837,44 @@
     font-size: 13px;
   }
 }
+
+/* Chat floating button + panel */
+.chat-floating {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.chat-toggle-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 20px rgba(37,99,235,0.18);
+  cursor: pointer;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* chat panel */
+.chat-panel {
+  width: 320px;
+  max-height: 70vh;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.2);
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .chat-floating { right: 12px; bottom: 12px; }
+  .chat-panel { width: min(92vw, 320px); max-height: 78vh; }
+}

@@ -1,31 +1,18 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import BoardList from '@/components/board/BoardList.vue'
+import DeleteConfirmModal from '@/components/board/DeleteConfirmModal.vue'
+import { deletePost, getAllPosts } from '@/utils/storage.js'
 
 const router = useRouter()
 
-const posts = ref([
-  {
-    id: '1',
-    title: '첫 게시물',
-    content: '부산 여행 계획을 함께 만들어봅시다.',
-    author: '익명',
-    createdAt: Date.now() - 1000 * 60 * 60,
-    viewCount: 12,
-  },
-  {
-    id: '2',
-    title: '해운대 맛집 추천',
-    content: '해운대 근처 맛집 리스트입니다.',
-    author: '홍길동',
-    createdAt: Date.now() - 1000 * 60 * 60 * 2,
-    viewCount: 34,
-  },
-])
-
+const posts = ref([])
 const loading = ref(false)
 const searchText = ref('')
+const errorMessage = ref('')
+const showDeleteModal = ref(false)
+const targetPost = ref(null)
 
 const filteredPosts = computed(() => {
   const query = searchText.value.trim().toLowerCase()
@@ -40,17 +27,63 @@ const filteredPosts = computed(() => {
   })
 })
 
+function loadPosts() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    posts.value = getAllPosts({ keyword: searchText.value, sort: 'latest' })
+  } catch (error) {
+    errorMessage.value = error.message
+    posts.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
 function handleSelect(id) {
   router.push(`/board/${id}`)
 }
 
 function handleDelete(id) {
-  console.log('삭제:', id)
+  const post = posts.value.find((item) => item.id === id)
+  if (!post) return
+
+  targetPost.value = post
+  showDeleteModal.value = true
+}
+
+function confirmDelete() {
+  if (!targetPost.value) return
+
+  try {
+    const deleted = deletePost(targetPost.value.id)
+    if (deleted) {
+      posts.value = posts.value.filter((post) => post.id !== targetPost.value.id)
+    } else {
+      errorMessage.value = '삭제할 수 없는 게시글입니다.'
+    }
+  } catch (error) {
+    errorMessage.value = error.message
+  } finally {
+    showDeleteModal.value = false
+    targetPost.value = null
+  }
+}
+
+function cancelDelete() {
+  showDeleteModal.value = false
+  targetPost.value = null
 }
 
 function handleWrite() {
   router.push('/board/write')
 }
+
+onMounted(loadPosts)
+watch(searchText, () => {
+  loadPosts()
+})
 </script>
 
 <template>
@@ -64,18 +97,24 @@ function handleWrite() {
     </div>
 
     <div class="board-search">
-      <input
-        v-model="searchText"
-        type="search"
-        placeholder="제목/작성자/내용 검색"
-      />
+      <input v-model="searchText" type="search" placeholder="제목/작성자/내용 검색" />
     </div>
+
+    <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
 
     <BoardList
       :posts="filteredPosts"
       :loading="loading"
       @select="handleSelect"
       @delete="handleDelete"
+    />
+
+    <DeleteConfirmModal
+      :visible="showDeleteModal"
+      title="게시글 삭제"
+      message="이 게시글을 정말 삭제할까요?"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
     />
   </section>
 </template>

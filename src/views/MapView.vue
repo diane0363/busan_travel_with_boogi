@@ -1,62 +1,148 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import PlaceMap from '@/components/map/PlaceMap.vue'
 import PlaceList from '@/components/map/PlaceList.vue'
 
-const categories = ['attraction', 'restaurant', 'cafe']
-const selectedCategory = ref('attraction')
 const searchText = ref('')
-const places = ref([]) // TODO: busanData에서 loadPlaces 호출
+const places = ref([])
+const selectedPlaceId = ref(null)
+const selectedCategory = ref('all')
+
+const categoryOptions = [
+  { key: 'all', label: '전체' },
+  { key: 'lodging', label: '숙박' },
+  { key: 'culture', label: '문화시설' },
+  { key: 'shopping', label: '쇼핑' },
+  { key: 'attraction', label: '부산 명소' },
+]
 
 const filteredPlaces = computed(() => {
+  const text = searchText.value.toLowerCase()
+
   return places.value.filter((place) => {
-    const text = searchText.value.toLowerCase()
-    return (
-      place.category === selectedCategory.value &&
-      (place.name.toLowerCase().includes(text) ||
-       place.address.toLowerCase().includes(text) ||
-       place.tags.some((tag) => tag.toLowerCase().includes(text)))
-    )
+    const matchesText =
+      place.name.toLowerCase().includes(text) ||
+      place.address.toLowerCase().includes(text) ||
+      (place.tags || []).some((tag) => tag.toLowerCase().includes(text))
+
+    return matchesText
   })
 })
 
-function handleMarkerClick(placeId) {
-  console.log('marker clicked', placeId)
+const visiblePlaces = computed(() => {
+  if (selectedCategory.value === 'all') {
+    return filteredPlaces.value
+  }
+
+  return filteredPlaces.value.filter((place) => place.category === selectedCategory.value)
+})
+
+function mapItem(item, index, category, typeLabel) {
+  return {
+    id: item.contentid || `${category}-${index + 1}`,
+    name: item.title || '이름 없음',
+    address: item.addr1 || '주소 없음',
+    category,
+    typeLabel,
+    imageUrl: item.firstimage || '',
+    tags: [item.cat1, item.cat2, item.cat3].filter(Boolean),
+  }
 }
+
+function normalizePlace(items, category, typeLabel) {
+  return (items || []).slice(0, 10).map((item, index) => mapItem(item, index, category, typeLabel))
+}
+
+async function loadPlaces() {
+  try {
+    const [attractionRes, shoppingRes, cultureRes, lodgingRes] = await Promise.all([
+      fetch('/data/부산_관광지.json'),
+      fetch('/data/부산_쇼핑.json'),
+      fetch('/data/부산_문화시설.json'),
+      fetch('/data/부산_숙박.json'),
+    ])
+
+    const attractionData = await attractionRes.json()
+    const shoppingData = await shoppingRes.json()
+    const cultureData = await cultureRes.json()
+    const lodgingData = await lodgingRes.json()
+
+    const attractionItems = normalizePlace(attractionData.items, 'attraction', '부산 명소')
+    const shoppingItems = normalizePlace(shoppingData.items, 'shopping', '쇼핑')
+    const cultureItems = normalizePlace(cultureData.items, 'culture', '문화시설')
+    const lodgingItems = normalizePlace(lodgingData.items, 'lodging', '숙박')
+
+    places.value = [...attractionItems, ...shoppingItems, ...cultureItems, ...lodgingItems]
+  } catch (error) {
+    console.error('데이터 로드 실패:', error)
+    places.value = []
+  }
+}
+
+function handleMarkerClick(placeId) {
+  selectedPlaceId.value = placeId
+}
+
+function handleSelectPlace(placeId) {
+  selectedPlaceId.value = placeId
+}
+
+function changeCategory(category) {
+  selectedCategory.value = category
+}
+
+onMounted(() => {
+  loadPlaces()
+})
 </script>
 
 <template>
   <div class="main-page">
-    <header class="page-header">
-      <h1>부산 여행 대시보드</h1>
+    <header class="page-header hero-header">
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <div class="hero-title-row">
+            <h1>부기와 함께하는 부산 여행</h1>
+            <img src="/부기.png" alt="부기" class="hero-bugi" />
+          </div>
+          <p class="hero-subtitle">부산의 명소와 여행 정보를 한눈에 확인하세요</p>
+        </div>
+
+        <div class="weather-card">
+          <div class="weather-icon">☀️</div>
+          <div>
+            <div class="weather-temp">24°C</div>
+            <div class="weather-desc">맑음 · 해운대</div>
+          </div>
+        </div>
+      </div>
     </header>
 
     <section class="main-controls">
-      <div class="category-tabs">
-        <button
-          v-for="category in categories"
-          :key="category"
-          :class="{ active: selectedCategory === category }"
-          @click="selectedCategory = category"
-        >
-          {{ category }}
-        </button>
-      </div>
-
       <input
         v-model="searchText"
         type="search"
-        placeholder="검색어를 입력하세요"
+        placeholder="명소나 쇼핑·숙박 검색"
       />
     </section>
 
     <section class="main-layout">
       <PlaceMap
-        :places="filteredPlaces"
+        :places="visiblePlaces"
+        :selected-place-id="selectedPlaceId"
+        :categories="categoryOptions"
+        :selected-category="selectedCategory"
         :center="{ lat: 35.1796, lng: 129.0756 }"
         @marker-click="handleMarkerClick"
+        @select="handleSelectPlace"
+        @change-category="changeCategory"
       />
-      <PlaceList :places="filteredPlaces" />
+
+      <PlaceList
+        :places="visiblePlaces"
+        :selected-place-id="selectedPlaceId"
+        @select="handleSelectPlace"
+      />
     </section>
   </div>
 </template>

@@ -6,7 +6,7 @@ const router = createRouter({
     { path: '/', name: 'main', component: () => import('@/views/MapView.vue') },
     { path: '/board', name: 'board-list', component: () => import('@/views/BoardListView.vue') },
     { path: '/board/:id', name: 'board-detail', component: () => import('@/views/BoardDetailView.vue') },
-    { path: '/board/write', name: 'board-write', component: () => import('@/views/BoardWriteView.vue') },
+    { path: '/board/write/:id?', name: 'board-write', component: () => import('@/views/BoardWriteView.vue') },
   ],
 })
 

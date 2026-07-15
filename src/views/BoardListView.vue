@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import BoardList from '@/components/board/BoardList.vue'
 
 const router = useRouter()
+
 const posts = ref([
   {
     id: '1',
@@ -22,12 +23,14 @@ const posts = ref([
     viewCount: 34,
   },
 ])
+
 const loading = ref(false)
 const searchText = ref('')
 
 const filteredPosts = computed(() => {
   const query = searchText.value.trim().toLowerCase()
   if (!query) return posts.value
+
   return posts.value.filter((post) => {
     return (
       post.title.toLowerCase().includes(query) ||
@@ -64,7 +67,7 @@ function handleWrite() {
       <input
         v-model="searchText"
         type="search"
-        placeholder="제목/작성자 검색"
+        placeholder="제목/작성자/내용 검색"
       />
     </div>
 

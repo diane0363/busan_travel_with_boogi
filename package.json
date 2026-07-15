@@ -12,6 +12,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "node-fetch": "^2.6.7",
     "vue": "^3.4.0",
     "vue-router": "^4.3.0"
   },

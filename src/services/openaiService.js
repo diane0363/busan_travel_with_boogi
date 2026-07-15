@@ -1,26 +1,7 @@
-// src/services/openaiService.js
-const PROXY_ENDPOINT = '/.netlify/functions/openai-proxy';
-
-const SYSTEM_PROMPT = `당신은 부산 여행 전문 가이드입니다. 부산의 관광지, 축제, 맛집, 교통 정보를 바탕으로
-친절하고 구체적으로 답변하세요. 부산과 관련 없는 질문에는 부산 여행과 연관 지어 답변을 유도하세요.
-요청에 사용한 데이터 항목(id/title)을 응답 끝에 '참조:'로 표기하세요.`;
-
+// src/services/openaiService.js (임시 스텁 — 실제 OpenAI 호출 대신 고정 응답)
 export async function sendChatMessage(history) {
-  const body = {
-    model: 'gpt-5-mini',
-    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
-  };
-
-  const res = await fetch(PROXY_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Proxy 요청 실패: ${res.status}`);
-  }
-
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content ?? '';
+  console.log('sendChatMessage called. history:', history)
+  // 간단한 지연과 샘플 응답
+  await new Promise((r) => setTimeout(r, 300))
+  return '테스트 응답: 챗봇 기능(임시 모드)이 동작합니다. (실제 OpenAI 연동은 비활성화됨)'
 }

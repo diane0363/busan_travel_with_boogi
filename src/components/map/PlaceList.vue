@@ -1,15 +1,56 @@
 <script setup>
+import { nextTick, ref, watch } from 'vue'
+
 const props = defineProps({
   places: { type: Array, default: () => [] },
+  selectedPlaceId: { type: [String, Number, null], default: null },
 })
+
+const emit = defineEmits(['select'])
+
+const listRef = ref(null)
+
+function scrollToSelected() {
+  if (!props.selectedPlaceId || !listRef.value) return
+
+  const target = listRef.value.querySelector(`[data-place-id="${props.selectedPlaceId}"]`)
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}
+
+watch(
+  () => props.selectedPlaceId,
+  () => {
+    nextTick(scrollToSelected)
+  }
+)
 </script>
 
 <template>
-  <div class="place-list">
-    <article v-for="place in props.places" :key="place.id" class="place-card">
-      <h3>{{ place.name }}</h3>
-      <p>{{ place.address }}</p>
-      <p>{{ place.category }}</p>
+  <div ref="listRef" class="place-list">
+    <article
+      v-for="place in props.places"
+      :key="place.id"
+      :data-place-id="place.id"
+      class="place-card"
+      :class="{ active: props.selectedPlaceId === place.id }"
+      @click="emit('select', place.id)"
+    >
+      <img
+        v-if="place.imageUrl"
+        :src="place.imageUrl"
+        alt=""
+        class="place-image"
+      />
+      <div class="place-text">
+        <h3>{{ place.name }}</h3>
+        <p>{{ place.address }}</p>
+        <p class="place-category">{{ place.category }}</p>
+        <div class="place-tags">
+          <span v-for="tag in place.tags" :key="tag">{{ tag }}</span>
+        </div>
+      </div>
     </article>
   </div>
 </template>

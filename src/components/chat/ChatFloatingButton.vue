@@ -7,7 +7,13 @@ const isOpen = ref(false)
 
 <template>
   <div class="chat-floating">
-    <ChatWindow v-if="isOpen" />
-    <button class="chat-toggle-btn" @click="isOpen = !isOpen">💬</button>
+    <transition name="chat-panel-fade">
+      <ChatWindow v-if="isOpen" :is-open="isOpen" @close="isOpen = false" />
+    </transition>
+
+    <button class="chat-toggle-btn" :aria-expanded="isOpen" @click="isOpen = !isOpen">
+      <span v-if="isOpen">✕</span>
+      <span v-else>💬</span>
+    </button>
   </div>
 </template>

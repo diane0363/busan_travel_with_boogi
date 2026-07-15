@@ -57,7 +57,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_M
 
 function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
-export async function sendChat({ question, dataset = [], history = [], model = 'gpt-4o-mini' }) {
+export async function sendChat({ question, dataset = [], history = [], model = 'gpt-5-mini' }) {
   if (!question) throw new Error('question required');
 
   const contextItems = selectTopNByKeywords(question, dataset, MAX_CONTEXT_ITEMS);

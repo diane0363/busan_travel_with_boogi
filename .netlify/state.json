@@ -1,0 +1,21 @@
+{
+	"geolocation": {
+		"data": {
+			"city": "Songpa-gu",
+			"country": {
+				"code": "KR",
+				"name": "South Korea"
+			},
+			"subdivision": {
+				"code": "11",
+				"name": "Seoul"
+			},
+			"timezone": "Asia/Seoul",
+			"latitude": 37.5108,
+			"longitude": 127.1048,
+			"postalCode": "055"
+		},
+		"timestamp": 1784090888691
+	},
+	"dbConnectionString": "postgres://localhost:64720/postgres"
+}

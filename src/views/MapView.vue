@@ -3,8 +3,6 @@ import { ref, computed, onMounted } from 'vue'
 import PlaceMap from '@/components/map/PlaceMap.vue'
 import PlaceList from '@/components/map/PlaceList.vue'
 
-const categories = ['attraction', 'restaurant', 'cafe']
-const selectedCategory = ref('attraction')
 const searchText = ref('')
 const places = ref([])
 const selectedPlaceId = ref(null)
@@ -13,52 +11,48 @@ const filteredPlaces = computed(() => {
   const text = searchText.value.toLowerCase()
 
   return places.value.filter((place) => {
-    const matchesCategory = place.category === selectedCategory.value
     const matchesText =
       place.name.toLowerCase().includes(text) ||
       place.address.toLowerCase().includes(text) ||
-      place.tags.some((tag) => tag.toLowerCase().includes(text))
+      (place.tags || []).some((tag) => tag.toLowerCase().includes(text))
 
-    return matchesCategory && matchesText
+    return matchesText
   })
 })
 
-function mapItem(item, index, category) {
+function mapItem(item, index, category, typeLabel) {
   return {
     id: item.contentid || `${category}-${index + 1}`,
     name: item.title || '이름 없음',
     address: item.addr1 || '주소 없음',
     category,
+    typeLabel,
     imageUrl: item.firstimage || '',
     tags: [item.cat1, item.cat2, item.cat3].filter(Boolean),
   }
 }
 
+function normalizePlace(items, category, typeLabel) {
+  return (items || []).slice(0, 10).map((item, index) => mapItem(item, index, category, typeLabel))
+}
+
 async function loadPlaces() {
   try {
-    const [attractionRes, restaurantRes, cafeRes] = await Promise.all([
+    const [attractionRes, courseRes, cultureRes] = await Promise.all([
       fetch('/data/부산_관광지.json'),
-      fetch('/data/부산_레포츠.json'),
+      fetch('/data/부산_여행코스.json'),
       fetch('/data/부산_문화시설.json'),
     ])
 
     const attractionData = await attractionRes.json()
-    const restaurantData = await restaurantRes.json()
-    const cafeData = await cafeRes.json()
+    const courseData = await courseRes.json()
+    const cultureData = await cultureRes.json()
 
-    const attractionItems = (attractionData.items || [])
-      .slice(0, 12)
-      .map((item, index) => mapItem(item, index, 'attraction'))
+    const attractionItems = normalizePlace(attractionData.items, 'attraction', '부산 명소')
+    const courseItems = normalizePlace(courseData.items, 'restaurant', '맛집 코스')
+    const cultureItems = normalizePlace(cultureData.items, 'restaurant', '맛집 추천')
 
-    const restaurantItems = (restaurantData.items || [])
-      .slice(0, 12)
-      .map((item, index) => mapItem(item, index, 'restaurant'))
-
-    const cafeItems = (cafeData.items || [])
-      .slice(0, 12)
-      .map((item, index) => mapItem(item, index, 'cafe'))
-
-    places.value = [...attractionItems, ...restaurantItems, ...cafeItems]
+    places.value = [...attractionItems, ...courseItems, ...cultureItems]
   } catch (error) {
     console.error('데이터 로드 실패:', error)
     places.value = []
@@ -82,26 +76,26 @@ onMounted(() => {
   <div class="main-page">
     <header class="page-header hero-header">
       <div class="hero-overlay">
-        <h1>부산 여행 대시보드</h1>
+        <div class="hero-content">
+          <h1>부산 여행 대시보드</h1>
+          <p class="hero-subtitle">부산 명소와 맛집을 한눈에 확인하세요</p>
+        </div>
+
+        <div class="weather-card">
+          <div class="weather-icon">☀️</div>
+          <div>
+            <div class="weather-temp">24°C</div>
+            <div class="weather-desc">맑음 · 해운대</div>
+          </div>
+        </div>
       </div>
     </header>
 
     <section class="main-controls">
-      <div class="category-tabs">
-        <button
-          v-for="category in categories"
-          :key="category"
-          :class="{ active: selectedCategory === category }"
-          @click="selectedCategory = category"
-        >
-          {{ category }}
-        </button>
-      </div>
-
       <input
         v-model="searchText"
         type="search"
-        placeholder="검색어를 입력하세요"
+        placeholder="명소나 맛집 검색"
       />
     </section>
 

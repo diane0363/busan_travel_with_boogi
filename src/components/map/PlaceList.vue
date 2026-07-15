@@ -43,10 +43,11 @@ watch(
         alt=""
         class="place-image"
       />
+
       <div class="place-text">
+        <div class="place-type">{{ place.typeLabel }}</div>
         <h3>{{ place.name }}</h3>
         <p>{{ place.address }}</p>
-        <p class="place-category">{{ place.category }}</p>
         <div class="place-tags">
           <span v-for="tag in place.tags" :key="tag">{{ tag }}</span>
         </div>

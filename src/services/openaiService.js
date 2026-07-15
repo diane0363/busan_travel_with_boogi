@@ -5,6 +5,10 @@ const SYSTEM_PROMPT = `당신은 부산 여행 전문 가이드입니다. 부산
 친절하고 구체적으로 답변하세요. 부산과 관련 없는 질문에는 부산 여행과 연관 지어 답변을 유도하세요.`
 
 export async function sendChatMessage(history) {
+  if (!API_KEY) {
+    return '현재 OpenAI API 키가 설정되지 않아 실제 응답 대신 안내 메시지를 반환합니다. 환경 변수 VITE_OPENAI_API_KEY 를 등록해 주세요.'
+  }
+
   const response = await fetch(OPENAI_API_URL, {
     method: 'POST',
     headers: {

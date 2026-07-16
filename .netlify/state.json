@@ -16,6 +16,5 @@
 			"postalCode": "055"
 		},
 		"timestamp": 1784090888691
-	},
-	"dbConnectionString": "postgres://localhost:56167/postgres"
+	}
 }

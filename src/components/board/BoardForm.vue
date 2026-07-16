@@ -11,6 +11,8 @@ const emit = defineEmits(['submit', 'cancel'])
 const title = ref(props.initial?.title || '')
 const author = ref(props.initial?.author || '익명')
 const content = ref(props.initial?.content || '')
+const imageUrl = ref(props.initial?.imageUrl || '')
+const tagsString = ref((props.initial?.tags || []).join(','))
 
 watch(
   () => props.initial,
@@ -18,6 +20,8 @@ watch(
     title.value = value?.title || ''
     author.value = value?.author || '익명'
     content.value = value?.content || ''
+    imageUrl.value = value?.imageUrl || ''
+    tagsString.value = (value?.tags || []).join(', ')
   }
 )
 
@@ -26,6 +30,11 @@ function onSubmit() {
     title: title.value.trim(),
     author: author.value.trim(),
     content: content.value.trim(),
+    imageUrl: imageUrl.value.trim(),
+    tags: tagsString.value
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean),
   })
 }
 </script>
@@ -47,7 +56,17 @@ function onSubmit() {
       <textarea v-model="content" rows="10" maxlength="2000" required></textarea>
     </label>
 
-    <p class="form-hint">제목은 1~50자, 내용은 1~2000자까지 입력할 수 있습니다.</p>
+    <label>
+      이미지 URL
+      <input v-model="imageUrl" type="url" placeholder="https://..." />
+    </label>
+
+    <label>
+      태그
+      <input v-model="tagsString" type="text" placeholder="여행, 음식, 바다" />
+    </label>
+
+    <p class="form-hint">태그는 쉼표로 구분하여 입력하세요.</p>
 
     <div class="form-actions">
       <button type="submit" class="primary-btn">

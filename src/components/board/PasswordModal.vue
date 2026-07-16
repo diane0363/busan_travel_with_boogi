@@ -62,10 +62,17 @@ function onCancel() {
 <style scoped>
 .password-input {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
   font-size: 0.95rem;
   box-sizing: border-box;
+  margin-top: 14px;
+}
+
+.password-input:focus {
+  outline: none;
+  border-color: var(--ocean-500);
+  box-shadow: 0 0 0 3px rgba(28, 134, 201, 0.15);
 }
 </style>

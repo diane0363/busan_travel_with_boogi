@@ -110,18 +110,19 @@ function handleQuickOption(prompt) {
   display: flex;
   flex-direction: column;
   background: white;
-  border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
+  border: 1px solid var(--border-soft);
 }
 
 .chat-messages {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
+  padding: 14px;
   overflow-y: auto;
-  background: #f8fafc;
+  background: var(--sky-100);
 }
 
 .message {
@@ -136,14 +137,15 @@ function handleQuickOption(prompt) {
 
 .message.user {
   align-self: flex-end;
-  background: #2563eb;
+  background: var(--gradient-brand);
   color: white;
 }
 
 .message.assistant {
   align-self: flex-start;
   background: white;
-  color: #111827;
+  color: var(--text-900);
+  border: 1px solid var(--border-soft);
 }
 
 .message-text {
@@ -158,43 +160,45 @@ function handleQuickOption(prompt) {
 }
 
 .recommendation-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 8px 10px;
-  background: #f9fafb;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--sand-100);
 }
 
 .recommendation-title {
   font-weight: 700;
   margin-bottom: 2px;
+  color: var(--ocean-700);
 }
 
 .recommendation-meta {
   font-size: 0.82rem;
-  color: #6b7280;
+  color: var(--text-400);
   margin-bottom: 4px;
 }
 
 .recommendation-reason {
   font-size: 0.88rem;
-  color: #374151;
+  color: var(--text-600);
 }
 
 .quick-options {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 8px 8px 0;
-  border-top: 1px solid #e5e7eb;
+  padding: 10px 10px 0;
+  border-top: 1px solid var(--border-soft);
 }
 
 .quick-option {
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid var(--sky-100);
+  background: var(--sky-100);
+  color: var(--ocean-700);
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -206,22 +210,29 @@ function handleQuickOption(prompt) {
 .chat-input-area {
   display: flex;
   gap: 8px;
-  padding: 8px;
+  padding: 10px;
 }
 
 .chat-input-area input {
   flex: 1;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+}
+
+.chat-input-area input:focus {
+  outline: none;
+  border-color: var(--ocean-500);
+  box-shadow: 0 0 0 3px rgba(28, 134, 201, 0.15);
 }
 
 .send-btn {
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: none;
-  background: #2563eb;
+  background: var(--gradient-brand);
   color: white;
-  border-radius: 8px;
+  border-radius: 999px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -231,8 +242,8 @@ function handleQuickOption(prompt) {
 }
 
 .chat-error {
-  color: #b42318;
-  margin: 0 8px 8px;
+  color: #be123c;
+  margin: 0 10px 10px;
   font-size: 0.9rem;
 }
 </style>

@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import PlaceMap from '@/components/map/PlaceMap.vue'
 import PlaceList from '@/components/map/PlaceList.vue'
 import { getBookmarks } from '@/services/storageService.js'
 import { getPostById } from '@/utils/storage.js'
@@ -91,10 +90,6 @@ function loadBookmarkedPosts() {
     .filter(Boolean)
 }
 
-function handleMarkerClick(placeId) {
-  selectedPlaceId.value = placeId
-}
-
 function handleSelectPlace(placeId) {
   selectedPlaceId.value = placeId
 }
@@ -171,23 +166,13 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="main-layout">
-      <PlaceMap
-        :places="visiblePlaces"
-        :selected-place-id="selectedPlaceId"
-        :categories="categoryOptions"
-        :selected-category="selectedCategory"
-        :center="{ lat: 35.1796, lng: 129.0756 }"
-        @marker-click="handleMarkerClick"
-        @select="handleSelectPlace"
-        @change-category="changeCategory"
-      />
-
-      <PlaceList
-        :places="visiblePlaces"
-        :selected-place-id="selectedPlaceId"
-        @select="handleSelectPlace"
-      />
-    </section>
+    <PlaceList
+      :places="visiblePlaces"
+      :selected-place-id="selectedPlaceId"
+      :categories="categoryOptions"
+      :selected-category="selectedCategory"
+      @select="handleSelectPlace"
+      @change-category="changeCategory"
+    />
   </div>
 </template>

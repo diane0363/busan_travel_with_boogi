@@ -4,7 +4,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['select', 'delete'])
+const emit = defineEmits(['select', 'delete', 'toggle-like', 'toggle-bookmark'])
 </script>
 
 <template>
@@ -19,6 +19,7 @@ const emit = defineEmits(['select', 'delete'])
     <div v-else class="board-list-items">
       <article v-for="post in posts" :key="post.id" class="board-item">
         <button type="button" class="board-item-main" @click="emit('select', post.id)">
+          <img v-if="post.imageUrl" :src="post.imageUrl" class="board-item-image" />
           <div class="board-item-top">
             <span class="board-badge">여행 이야기</span>
             <span class="board-date">
@@ -38,7 +39,41 @@ const emit = defineEmits(['select', 'delete'])
         <button type="button" class="delete-btn" @click="emit('delete', post.id)">
           삭제
         </button>
+
+        <div class="board-item-actions">
+          <button
+            type="button"
+            class="like-btn"
+            :class="{ liked: post.liked }"
+            @click.stop="emit('toggle-like', post.id)"
+          >
+            <span v-if="post.liked">❤️</span>
+            좋아요 {{ post.likeCount || 0 }}
+          </button>
+
+          <button
+            type="button"
+            class="bookmark-btn"
+            :class="{ bookmarked: post.bookmarked }"
+            @click.stop="emit('toggle-bookmark', post.id)"
+          >
+            {{ post.bookmarked ? '북마크 해제' : '북마크' }}
+          </button>
+        </div>
+
+        <div class="board-tags" v-if="post.tags?.length">
+          <span v-for="tag in post.tags" :key="tag">{{ tag }}</span>
+        </div>
       </article>
     </div>
   </div>
 </template>
+
+<BoardList
+  :posts="filteredPosts"
+  :loading="loading"
+  @select="handleSelect"
+  @delete="handleDelete"
+  @toggle-like="handleToggleLike"
+  @toggle-bookmark="handleToggleBookmark"
+/>

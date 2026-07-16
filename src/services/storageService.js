@@ -45,17 +45,29 @@ export function getBookmarks() {
   return store.bookmarks ?? []
 }
 
-export function toggleBookmark(spotId) {
+export function toggleBookmark(postId) {
   const store = getStore()
   store.bookmarks = store.bookmarks ?? []
 
-  const index = store.bookmarks.indexOf(spotId)
-  if (index === -1) {
-    store.bookmarks.push(spotId)
+  const index = store.bookmarks.indexOf(postId)
+  const bookmarked = index === -1
+
+  if (bookmarked) {
+    store.bookmarks.push(postId)
   } else {
     store.bookmarks.splice(index, 1)
   }
 
   setStore(store)
-  return store.bookmarks
+  return bookmarked
+}
+
+export function isLiked(postId) {
+  const store = getStore()
+  return !!store.likedPosts?.[postId]
+}
+
+export function isBookmarked(postId) {
+  const store = getStore()
+  return (store.bookmarks || []).includes(postId)
 }

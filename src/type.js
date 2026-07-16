@@ -1,12 +1,14 @@
 /**
  * @typedef {Object} Post
- * @property {string} id         - crypto.randomUUID()
- * @property {string} title      - 1~50자, 필수
- * @property {string} content    - 1~2000자, 필수
- * @property {string} author     - 1~20자, 기본값 '익명'
- * @property {number} createdAt  - Date.now() (숫자! ISO문자열 아님)
+ * @property {string} id
+ * @property {string} title
+ * @property {string} content
+ * @property {string} author
+ * @property {number} createdAt
  * @property {number} updatedAt
- * @property {number} viewCount  - 기본값 0
+ * @property {number} viewCount
+ * @property {string} imageUrl     - 이미지 URL
+ * @property {string[]} tags       - 태그 목록
  */
 
 /**

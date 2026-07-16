@@ -87,6 +87,53 @@
   gap: 4px;
   padding: 6px 2px;
 }
+.detail-actions .like-btn,
+.board-item-actions .like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-actions .like-btn.liked,
+.board-item-actions .like-btn.liked {
+  background: #ef4444;
+  color: white;
+}
+.detail-actions .like-btn.liked:hover,
+.board-item-actions .like-btn.liked:hover {
+  background: #dc2626;
+}
+
+.board-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.board-item-actions .like-btn,
+.board-item-actions .bookmark-btn {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #f0f0f0;
+  color: #111;
+  font-weight: 600;
+}
+
+.board-item-actions .like-btn.liked {
+  background: #ef4444;
+  color: white;
+}
+
+.board-item-actions .like-btn.liked:hover {
+  background: #dc2626;
+}
+
+.board-item-actions .bookmark-btn.bookmarked {
+  background: #fee2e2;
+  color: #991b1b;
+}
 
 .chat-typing span {
   width: 8px;

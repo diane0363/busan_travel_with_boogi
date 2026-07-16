@@ -4,6 +4,13 @@ import { useRouter } from 'vue-router'
 import BoardList from '@/components/board/BoardList.vue'
 import DeleteConfirmModal from '@/components/board/DeleteConfirmModal.vue'
 import { deletePost, getAllPosts } from '@/utils/storage.js'
+import {
+  getLikeCount,
+  toggleLike,
+  toggleBookmark,
+  isLiked,
+  isBookmarked,
+} from '@/services/storageService.js'
 
 const router = useRouter()
 
@@ -32,7 +39,13 @@ function loadPosts() {
   errorMessage.value = ''
 
   try {
-    posts.value = getAllPosts({ keyword: searchText.value, sort: 'latest' })
+    const rawPosts = getAllPosts({ keyword: searchText.value, sort: 'latest' })
+    posts.value = rawPosts.map((post) => ({
+      ...post,
+      likeCount: getLikeCount(post.id),
+      liked: isLiked(post.id),
+      bookmarked: isBookmarked(post.id),
+    }))
   } catch (error) {
     errorMessage.value = error.message
     posts.value = []
@@ -80,10 +93,25 @@ function handleWrite() {
   router.push('/board/write')
 }
 
+function handleToggleLike(id) {
+  const count = toggleLike(id)
+  const post = posts.value.find((item) => item.id === id)
+  if (post) {
+    post.likeCount = count
+    post.liked = isLiked(id)
+  }
+}
+
+function handleToggleBookmark(id) {
+  toggleBookmark(id)
+  const post = posts.value.find((item) => item.id === id)
+  if (post) {
+    post.bookmarked = isBookmarked(id)
+  }
+}
+
 onMounted(loadPosts)
-watch(searchText, () => {
-  loadPosts()
-})
+watch(searchText, loadPosts)
 </script>
 
 <template>
@@ -107,6 +135,8 @@ watch(searchText, () => {
       :loading="loading"
       @select="handleSelect"
       @delete="handleDelete"
+      @toggle-like="handleToggleLike"
+      @toggle-bookmark="handleToggleBookmark"
     />
 
     <DeleteConfirmModal

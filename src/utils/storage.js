@@ -112,27 +112,17 @@ export function increaseViewCount(id) {
 }
 
 export function createPost(input) {
-  const title = input?.title?.trim()
-  const content = input?.content?.trim()
-
-  if (!title || !content) {
-    throw new StorageError('INVALID_INPUT', '제목과 내용은 필수입니다.')
-  }
-  if (title.length > 50) {
-    throw new StorageError('INVALID_INPUT', '제목은 50자 이내로 입력해주세요.')
-  }
-  if (content.length > 2000) {
-    throw new StorageError('INVALID_INPUT', '내용은 2000자 이내로 입력해주세요.')
-  }
-
-  const now = Date.now()
   const post = {
     id: crypto.randomUUID(),
-    title,
-    content,
+    title: input?.title?.trim(),
+    content: input?.content?.trim(),
     author: input.author?.trim() || '익명',
-    createdAt: now,
-    updatedAt: now,
+    imageUrl: input.imageUrl?.trim() || '',
+    tags: Array.isArray(input.tags)
+      ? input.tags.map((tag) => tag.trim()).filter(Boolean)
+      : [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
     viewCount: 0,
   }
 
@@ -150,7 +140,13 @@ export function updatePost(id, patch) {
     throw new StorageError('NOT_FOUND', '존재하지 않는 게시글입니다.')
   }
 
-  Object.assign(post, patch, { updatedAt: Date.now() })
+  Object.assign(post, {
+    ...patch,
+    updatedAt: Date.now(),
+    tags: Array.isArray(patch.tags)
+      ? patch.tags.map((tag) => tag.trim()).filter(Boolean)
+      : post.tags,
+  })
   writePosts(posts)
 
   return post

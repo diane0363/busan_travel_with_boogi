@@ -1,9 +1,12 @@
 <script setup>
 const props = defineProps({
   post: { type: Object, default: null },
+  liked: { type: Boolean, default: false },
+  bookmarked: { type: Boolean, default: false },
+  likeCount: { type: Number, default: 0 },
 })
 
-const emit = defineEmits(['edit', 'delete'])
+const emit = defineEmits(['edit', 'delete', 'toggle-like', 'toggle-bookmark'])
 </script>
 
 <template>
@@ -22,9 +25,29 @@ const emit = defineEmits(['edit', 'delete'])
 
     <div class="board-content">{{ post.content }}</div>
 
+    <div class="detail-image" v-if="post.imageUrl">
+      <img :src="post.imageUrl" />
+    </div>
+
+    <div class="detail-tags" v-if="post.tags?.length">
+      <span v-for="tag in post.tags" :key="tag">{{ tag }}</span>
+    </div>
+
     <div class="detail-actions">
       <button type="button" class="primary-btn" @click="emit('edit')">수정</button>
       <button type="button" class="secondary-btn" @click="emit('delete')">삭제</button>
+      <button
+        type="button"
+        class="secondary-btn like-btn"
+        :class="{ liked }"
+        @click="emit('toggle-like')"
+      >
+        <span v-if="liked">❤️</span>
+        좋아요 {{ likeCount }}
+      </button>
+      <button type="button" class="secondary-btn" @click="emit('toggle-bookmark')">
+        {{ bookmarked ? '북마크 해제' : '북마크' }}
+      </button>
     </div>
   </div>
 

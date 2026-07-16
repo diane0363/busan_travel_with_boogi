@@ -970,15 +970,6 @@ button {
   transform: translateY(-2px) scale(1.03);
 }
 
-.chat-panel {
-  width: 320px;
-  max-height: 70vh;
-  background: white;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
 .chat-typing span {
   width: 8px;
   height: 8px;
@@ -1021,11 +1012,6 @@ button {
   .chat-floating {
     right: 12px;
     bottom: 12px;
-  }
-
-  .chat-panel {
-    width: min(92vw, 320px);
-    max-height: 78vh;
   }
 
   .chat-toggle-btn {

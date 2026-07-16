@@ -15,6 +15,7 @@
 			"longitude": 127.1048,
 			"postalCode": "055"
 		},
-		"timestamp": 1784090888691
-	}
+		"timestamp": 1784177352525
+	},
+	"dbConnectionString": "postgres://localhost:61290/postgres"
 }

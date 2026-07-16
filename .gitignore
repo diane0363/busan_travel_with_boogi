@@ -36,3 +36,4 @@ dist-ssr
 # Netlify
 .netlify/deno.lock
 deno.lock
+.netlify/*

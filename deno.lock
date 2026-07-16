@@ -16,6 +16,8 @@
         "npm:eslint-config-prettier@^9.1.0",
         "npm:eslint-plugin-vue@^9.27.0",
         "npm:eslint@^9.9.0",
+        "npm:netlify-cli@^26.2.0",
+        "npm:node-fetch@^2.6.7",
         "npm:prettier@^3.3.3",
         "npm:vite@^5.2.0",
         "npm:vue-router@^4.3.0",

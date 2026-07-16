@@ -2,6 +2,8 @@
 import { sendChatMessage } from '@/services/recommendService'
 import { onMounted, ref } from 'vue'
 
+const emit = defineEmits(['close'])
+
 const messages = ref([])
 const input = ref('')
 const isLoading = ref(false)
@@ -62,6 +64,11 @@ function handleQuickOption(prompt) {
 
 <template>
   <div class="chat-window">
+    <div class="chat-header">
+      <span>부산 여행 챗봇</span>
+      <button type="button" class="chat-close-btn" aria-label="닫기" @click="emit('close')">✕</button>
+    </div>
+
     <div class="chat-messages">
       <div v-for="(msg, idx) in messages" :key="idx" :class="['message', msg.role]">
         <p class="message-text">{{ msg.content }}</p>
@@ -105,18 +112,52 @@ function handleQuickOption(prompt) {
 
 <style scoped>
 .chat-window {
-  width: min(360px, calc(100vw - 32px));
-  max-height: 460px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1150;
+  width: min(420px, 100vw);
   display: flex;
   flex-direction: column;
   background: white;
-  border-radius: 20px;
+  border-radius: 0;
   box-shadow: var(--shadow-lg);
-  overflow: hidden;
-  border: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border-soft);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: var(--gradient-brand);
+  color: white;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.chat-close-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.chat-close-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .chat-messages {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;

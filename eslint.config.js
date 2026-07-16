@@ -4,7 +4,7 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**', '.netlify/**'],
   },
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
@@ -12,6 +12,14 @@ export default [
   {
     rules: {
       'vue/multi-word-component-names': 'off',
+    },
+  },
+  {
+    files: ['netlify/functions/**/*.js'],
+    languageOptions: {
+      globals: {
+        process: 'readonly',
+      },
     },
   },
 ]

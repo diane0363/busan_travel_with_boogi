@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:functions": "netlify dev",
     "build": "vite build",
     "preview": "vite preview",
     "build:data": "node scripts/build-data.mjs",

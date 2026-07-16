@@ -100,7 +100,8 @@ onUnmounted(() => {
 
 <style scoped>
 .comments-section {
-  margin-top: 28px;
+  max-width: 820px;
+  margin: 28px auto 0;
   border-top: 1px solid var(--border-soft);
   padding-top: 20px;
 }

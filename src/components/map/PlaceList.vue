@@ -55,6 +55,7 @@ watch(
         @click="emit('select', place.id)"
       >
         <img v-if="place.imageUrl" :src="place.imageUrl" alt="" class="place-image" />
+        <div v-else class="place-image place-image--empty">📍</div>
 
         <div class="place-text">
           <div v-if="place.typeLabel && place.typeLabel !== '맛집 코스'" class="place-type">

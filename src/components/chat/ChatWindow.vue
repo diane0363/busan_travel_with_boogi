@@ -1,5 +1,5 @@
 <script setup>
-import { sendChatMessage } from '@/services/openaiService'
+import { sendChatMessage } from '@/services/recommendService'
 import { onMounted, ref } from 'vue'
 
 const messages = ref([])

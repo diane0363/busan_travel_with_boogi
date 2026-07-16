@@ -2,7 +2,8 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BoardForm from '@/components/board/BoardForm.vue'
-import { createPost, getPostById, updatePost } from '@/utils/storage.js'
+import PasswordModal from '@/components/board/PasswordModal.vue'
+import { createPost, getPostById, updatePost, verifyPostPassword } from '@/utils/storage.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -11,11 +12,17 @@ const initial = ref(null)
 const isEditMode = ref(false)
 const errorMessage = ref('')
 
+const showPasswordGate = ref(false)
+const passwordVerified = ref(false)
+const passwordError = ref('')
+
 function loadInitial() {
   const id = route.params.id
   if (!id) {
     initial.value = null
     isEditMode.value = false
+    passwordVerified.value = true
+    showPasswordGate.value = false
     errorMessage.value = ''
     return
   }
@@ -24,6 +31,9 @@ function loadInitial() {
   if (existing) {
     initial.value = existing
     isEditMode.value = true
+    passwordVerified.value = false
+    passwordError.value = ''
+    showPasswordGate.value = true
     errorMessage.value = ''
   } else {
     initial.value = null
@@ -32,12 +42,28 @@ function loadInitial() {
   }
 }
 
-function handleSubmit(payload) {
+async function handlePasswordConfirm(password) {
+  const ok = await verifyPostPassword(route.params.id, password)
+  if (!ok) {
+    passwordError.value = '비밀번호가 일치하지 않습니다.'
+    return
+  }
+
+  passwordVerified.value = true
+  showPasswordGate.value = false
+}
+
+function handlePasswordCancel() {
+  showPasswordGate.value = false
+  router.back()
+}
+
+async function handleSubmit(payload) {
   try {
     if (isEditMode.value) {
       updatePost(route.params.id, payload)
     } else {
-      createPost(payload)
+      await createPost(payload)
     }
     router.push('/board')
   } catch (error) {
@@ -67,10 +93,21 @@ watch(() => route.params.id, loadInitial)
     <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
 
     <BoardForm
+      v-if="!isEditMode || passwordVerified"
       :initial="initial"
       :mode="isEditMode ? 'edit' : 'create'"
       @submit="handleSubmit"
       @cancel="handleCancel"
+    />
+
+    <PasswordModal
+      :visible="showPasswordGate"
+      title="게시글 수정"
+      message="수정하려면 작성 시 입력한 비밀번호를 입력하세요."
+      :error-message="passwordError"
+      confirm-label="확인"
+      @confirm="handlePasswordConfirm"
+      @cancel="handlePasswordCancel"
     />
   </section>
 </template>

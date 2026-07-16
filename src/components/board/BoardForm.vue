@@ -13,6 +13,7 @@ const author = ref(props.initial?.author || '익명')
 const content = ref(props.initial?.content || '')
 const imageUrl = ref(props.initial?.imageUrl || '')
 const tagsString = ref((props.initial?.tags || []).join(','))
+const password = ref('')
 
 watch(
   () => props.initial,
@@ -26,7 +27,7 @@ watch(
 )
 
 function onSubmit() {
-  emit('submit', {
+  const payload = {
     title: title.value.trim(),
     author: author.value.trim(),
     content: content.value.trim(),
@@ -35,7 +36,13 @@ function onSubmit() {
       .split(',')
       .map((tag) => tag.trim())
       .filter(Boolean),
-  })
+  }
+
+  if (props.mode === 'create') {
+    payload.password = password.value.trim()
+  }
+
+  emit('submit', payload)
 }
 </script>
 
@@ -59,6 +66,17 @@ function onSubmit() {
     <label>
       이미지 URL
       <input v-model="imageUrl" type="url" placeholder="https://..." />
+    </label>
+
+    <label v-if="mode === 'create'">
+      비밀번호
+      <input
+        v-model="password"
+        type="password"
+        maxlength="20"
+        required
+        placeholder="수정/삭제 시 필요합니다"
+      />
     </label>
 
     <label>

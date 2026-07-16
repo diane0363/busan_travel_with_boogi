@@ -45,7 +45,14 @@ export function connectToComments(postId, handlers = {}) {
       window.removeEventListener('storage', storageListener)
       storageListener = null
     }
-    if (bc) { try { bc.close() } catch {} bc = null }
+    if (bc) {
+      try {
+        bc.close()
+      } catch {
+        // 이미 닫힌 채널은 무시
+      }
+      bc = null
+    }
   }
 }
 

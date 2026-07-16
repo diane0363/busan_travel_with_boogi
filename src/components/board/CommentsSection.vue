@@ -88,7 +88,9 @@ onMounted(() => {
       comments.value = local.slice()
       loading.value = false
     }
-  } catch {}
+  } catch {
+    // localStorage 접근 불가 환경은 무시
+  }
 })
 
 onUnmounted(() => {

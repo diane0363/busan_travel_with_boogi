@@ -1,5 +1,5 @@
 <script setup>
-const props = defineProps({
+defineProps({
   posts: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
 })
@@ -61,19 +61,10 @@ const emit = defineEmits(['select', 'delete', 'toggle-like', 'toggle-bookmark'])
           </button>
         </div>
 
-        <div class="board-tags" v-if="post.tags?.length">
+        <div v-if="post.tags?.length" class="board-tags">
           <span v-for="tag in post.tags" :key="tag">{{ tag }}</span>
         </div>
       </article>
     </div>
   </div>
 </template>
-
-<BoardList
-  :posts="filteredPosts"
-  :loading="loading"
-  @select="handleSelect"
-  @delete="handleDelete"
-  @toggle-like="handleToggleLike"
-  @toggle-bookmark="handleToggleBookmark"
-/>

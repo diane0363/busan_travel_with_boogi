@@ -143,7 +143,7 @@ onMounted(() => {
       />
     </section>
 
-    <section class="bookmark-section" v-if="bookmarkedPosts.length">
+    <section v-if="bookmarkedPosts.length" class="bookmark-section">
       <div class="bookmark-header">
         <h2>북마크한 게시글</h2>
         <p>메인에서 바로 저장한 글을 확인하세요.</p>
@@ -164,7 +164,7 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="bookmark-empty" v-else>
+    <section v-else class="bookmark-empty">
       <div class="bookmark-header">
         <h2>북마크한 게시글이 없습니다</h2>
         <p>게시판에서 게시글을 북마크하면 여기서 모아서 볼 수 있어요.</p>

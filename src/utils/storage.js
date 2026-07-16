@@ -7,7 +7,12 @@
 export const STORAGE_KEYS = {
   POSTS: 'busan:posts',
   CHAT_HISTORY: 'busan:chat-history',
+  VIEWED_POSTS: 'busan:viewed-posts',
 }
+
+// 데모 시드 게시글의 기본 비밀번호("1234")를 SHA-256으로 미리 해시한 값.
+// crypto.subtle.digest는 비동기라 시드 생성 시점에 계산할 수 없어 고정값으로 넣는다.
+const SEED_PASSWORD_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'
 
 export class StorageError extends Error {
   constructor(code, message) {
@@ -15,6 +20,14 @@ export class StorageError extends Error {
     this.name = 'StorageError'
     this.code = code
   }
+}
+
+async function hashPassword(password) {
+  const data = new TextEncoder().encode(password)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
 }
 
 function createSeedPosts() {
@@ -31,6 +44,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 24 * 2,
       updatedAt: now - 1000 * 60 * 60 * 24 * 2,
       viewCount: 12,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-002',
@@ -42,6 +56,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 5,
       updatedAt: now - 1000 * 60 * 60 * 5,
       viewCount: 34,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-003',
@@ -54,6 +69,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 30,
       updatedAt: now - 1000 * 60 * 30,
       viewCount: 3,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-004',
@@ -66,6 +82,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 24 * 10,
       updatedAt: now - 1000 * 60 * 60 * 24 * 10,
       viewCount: 87,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-005',
@@ -77,6 +94,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 24 * 1,
       updatedAt: now - 1000 * 60 * 60 * 24 * 1,
       viewCount: 21,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-006',
@@ -89,6 +107,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 24 * 4,
       updatedAt: now - 1000 * 60 * 60 * 24 * 4,
       viewCount: 45,
+      passwordHash: SEED_PASSWORD_HASH,
     },
     {
       id: 'post-007',
@@ -100,6 +119,7 @@ function createSeedPosts() {
       createdAt: now - 1000 * 60 * 60 * 2,
       updatedAt: now - 1000 * 60 * 60 * 2,
       viewCount: 9,
+      passwordHash: SEED_PASSWORD_HASH,
     },
   ]
 }
@@ -159,16 +179,37 @@ export function getPostById(id) {
   return readPosts().find((p) => p.id === id) ?? null
 }
 
+function getViewedPostIds() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.VIEWED_POSTS)
+    const parsed = raw ? JSON.parse(raw) : []
+    return new Set(Array.isArray(parsed) ? parsed : [])
+  } catch {
+    return new Set()
+  }
+}
+
 export function increaseViewCount(id) {
+  const viewed = getViewedPostIds()
+  if (viewed.has(id)) return
+
   const posts = readPosts()
   const post = posts.find((p) => p.id === id)
   if (!post) return
 
   post.viewCount += 1
   writePosts(posts)
+
+  viewed.add(id)
+  sessionStorage.setItem(STORAGE_KEYS.VIEWED_POSTS, JSON.stringify([...viewed]))
 }
 
-export function createPost(input) {
+export async function createPost(input) {
+  const password = input?.password?.trim()
+  if (!password) {
+    throw new StorageError('PASSWORD_REQUIRED', '수정/삭제 시 필요한 비밀번호를 입력해주세요.')
+  }
+
   const post = {
     id: crypto.randomUUID(),
     title: input?.title?.trim(),
@@ -176,6 +217,7 @@ export function createPost(input) {
     author: input.author?.trim() || '익명',
     imageUrl: input.imageUrl?.trim() || '',
     tags: Array.isArray(input.tags) ? input.tags.map((tag) => tag.trim()).filter(Boolean) : [],
+    passwordHash: await hashPassword(password),
     createdAt: Date.now(),
     updatedAt: Date.now(),
     viewCount: 0,
@@ -186,6 +228,12 @@ export function createPost(input) {
   writePosts(posts)
 
   return post
+}
+
+export async function verifyPostPassword(id, password) {
+  const post = getPostById(id)
+  if (!post) return false
+  return (await hashPassword(password || '')) === post.passwordHash
 }
 
 export function updatePost(id, patch) {

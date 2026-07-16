@@ -3,7 +3,8 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BoardDetail from '@/components/board/BoardDetail.vue'
 import DeleteConfirmModal from '@/components/board/DeleteConfirmModal.vue'
-import { deletePost, getPostById, increaseViewCount } from '@/utils/storage.js'
+import PasswordModal from '@/components/board/PasswordModal.vue'
+import { deletePost, getPostById, increaseViewCount, verifyPostPassword } from '@/utils/storage.js'
 import CommentsSection from '@/components/board/CommentsSection.vue'
 import { getLikeCount, toggleLike, isLiked, isBookmarked, toggleBookmark } from '@/services/storageService.js'
 
@@ -12,7 +13,9 @@ const router = useRouter()
 
 const post = ref(null)
 const errorMessage = ref('')
+const showPasswordModal = ref(false)
 const showDeleteModal = ref(false)
+const passwordError = ref('')
 const liked = ref(false)
 const bookmarked = ref(false)
 const likeCount = ref(0)
@@ -51,7 +54,25 @@ function handleEdit() {
 }
 
 function handleDelete() {
+  passwordError.value = ''
+  showPasswordModal.value = true
+}
+
+async function handlePasswordConfirm(password) {
+  if (!post.value) return
+
+  const ok = await verifyPostPassword(post.value.id, password)
+  if (!ok) {
+    passwordError.value = '비밀번호가 일치하지 않습니다.'
+    return
+  }
+
+  showPasswordModal.value = false
   showDeleteModal.value = true
+}
+
+function handlePasswordCancel() {
+  showPasswordModal.value = false
 }
 
 function confirmDelete() {
@@ -101,14 +122,24 @@ watch(post, syncReactionState)
       :post="post"
       :liked="liked"
       :bookmarked="bookmarked"
-      :likeCount="likeCount"
+      :like-count="likeCount"
       @toggle-like="handleToggleLike"
       @toggle-bookmark="handleToggleBookmark"
       @edit="handleEdit"
       @delete="handleDelete"
     />
 
-    <CommentsSection v-if="post" :postId="post.id" />
+    <CommentsSection v-if="post" :post-id="post.id" />
+
+    <PasswordModal
+      :visible="showPasswordModal"
+      title="게시글 삭제"
+      message="삭제하려면 작성 시 입력한 비밀번호를 입력하세요."
+      :error-message="passwordError"
+      confirm-label="확인"
+      @confirm="handlePasswordConfirm"
+      @cancel="handlePasswordCancel"
+    />
 
     <DeleteConfirmModal
       :visible="showDeleteModal"

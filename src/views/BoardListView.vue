@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import BoardList from '@/components/board/BoardList.vue'
 import DeleteConfirmModal from '@/components/board/DeleteConfirmModal.vue'
-import { deletePost, getAllPosts } from '@/utils/storage.js'
+import PasswordModal from '@/components/board/PasswordModal.vue'
+import { deletePost, getAllPosts, verifyPostPassword } from '@/utils/storage.js'
 import {
   getLikeCount,
   toggleLike,
@@ -18,7 +19,9 @@ const posts = ref([])
 const loading = ref(false)
 const searchText = ref('')
 const errorMessage = ref('')
+const showPasswordModal = ref(false)
 const showDeleteModal = ref(false)
+const passwordError = ref('')
 const targetPost = ref(null)
 
 const filteredPosts = computed(() => {
@@ -39,7 +42,7 @@ function loadPosts() {
   errorMessage.value = ''
 
   try {
-    const rawPosts = getAllPosts({ keyword: searchText.value, sort: 'latest' })
+    const rawPosts = getAllPosts({ sort: 'latest' })
     posts.value = rawPosts.map((post) => ({
       ...post,
       likeCount: getLikeCount(post.id),
@@ -63,7 +66,26 @@ function handleDelete(id) {
   if (!post) return
 
   targetPost.value = post
+  passwordError.value = ''
+  showPasswordModal.value = true
+}
+
+async function handlePasswordConfirm(password) {
+  if (!targetPost.value) return
+
+  const ok = await verifyPostPassword(targetPost.value.id, password)
+  if (!ok) {
+    passwordError.value = '비밀번호가 일치하지 않습니다.'
+    return
+  }
+
+  showPasswordModal.value = false
   showDeleteModal.value = true
+}
+
+function handlePasswordCancel() {
+  showPasswordModal.value = false
+  targetPost.value = null
 }
 
 function confirmDelete() {
@@ -111,7 +133,6 @@ function handleToggleBookmark(id) {
 }
 
 onMounted(loadPosts)
-watch(searchText, loadPosts)
 </script>
 
 <template>
@@ -137,6 +158,16 @@ watch(searchText, loadPosts)
       @delete="handleDelete"
       @toggle-like="handleToggleLike"
       @toggle-bookmark="handleToggleBookmark"
+    />
+
+    <PasswordModal
+      :visible="showPasswordModal"
+      title="게시글 삭제"
+      message="삭제하려면 작성 시 입력한 비밀번호를 입력하세요."
+      :error-message="passwordError"
+      confirm-label="확인"
+      @confirm="handlePasswordConfirm"
+      @cancel="handlePasswordCancel"
     />
 
     <DeleteConfirmModal

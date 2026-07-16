@@ -1,5 +1,5 @@
 <script setup>
-const props = defineProps({
+defineProps({
   post: { type: Object, default: null },
   liked: { type: Boolean, default: false },
   bookmarked: { type: Boolean, default: false },
@@ -25,11 +25,11 @@ const emit = defineEmits(['edit', 'delete', 'toggle-like', 'toggle-bookmark'])
 
     <div class="board-content">{{ post.content }}</div>
 
-    <div class="detail-image" v-if="post.imageUrl">
+    <div v-if="post.imageUrl" class="detail-image">
       <img :src="post.imageUrl" />
     </div>
 
-    <div class="detail-tags" v-if="post.tags?.length">
+    <div v-if="post.tags?.length" class="detail-tags">
       <span v-for="tag in post.tags" :key="tag">{{ tag }}</span>
     </div>
 

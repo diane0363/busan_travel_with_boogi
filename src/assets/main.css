@@ -925,3 +925,58 @@
   .chat-floating { right: 12px; bottom: 12px; }
   .chat-panel { width: min(92vw, 320px); max-height: 78vh; }
 }
+
+.bookmark-section,
+.bookmark-empty {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.bookmark-header h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.bookmark-header p {
+  margin: 0;
+  color: #555;
+}
+
+.bookmark-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bookmark-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.bookmark-item:hover {
+  background: #f8fafc;
+}
+
+.bookmark-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.bookmark-excerpt {
+  margin: 8px 0 0;
+  color: #6b7280;
+}
+
+.bookmark-item .secondary-btn {
+  white-space: nowrap;
+}

@@ -1,12 +1,17 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import PlaceMap from '@/components/map/PlaceMap.vue'
 import PlaceList from '@/components/map/PlaceList.vue'
+import { getBookmarks } from '@/services/storageService.js'
+import { getPostById } from '@/utils/storage.js'
 
+const router = useRouter()
 const searchText = ref('')
 const places = ref([])
 const selectedPlaceId = ref(null)
 const selectedCategory = ref('all')
+const bookmarkedPosts = ref([])
 
 const categoryOptions = [
   { key: 'all', label: '전체' },
@@ -79,6 +84,13 @@ async function loadPlaces() {
   }
 }
 
+function loadBookmarkedPosts() {
+  const bookmarkedIds = getBookmarks()
+  bookmarkedPosts.value = bookmarkedIds
+    .map((id) => getPostById(id))
+    .filter(Boolean)
+}
+
 function handleMarkerClick(placeId) {
   selectedPlaceId.value = placeId
 }
@@ -91,8 +103,13 @@ function changeCategory(category) {
   selectedCategory.value = category
 }
 
+function openPost(postId) {
+  router.push(`/board/${postId}`)
+}
+
 onMounted(() => {
   loadPlaces()
+  loadBookmarkedPosts()
 })
 </script>
 
@@ -124,6 +141,34 @@ onMounted(() => {
         type="search"
         placeholder="명소나 쇼핑·숙박 검색"
       />
+    </section>
+
+    <section class="bookmark-section" v-if="bookmarkedPosts.length">
+      <div class="bookmark-header">
+        <h2>북마크한 게시글</h2>
+        <p>메인에서 바로 저장한 글을 확인하세요.</p>
+      </div>
+      <div class="bookmark-list">
+        <article
+          v-for="post in bookmarkedPosts"
+          :key="post.id"
+          class="bookmark-item"
+          @click="openPost(post.id)"
+        >
+          <div>
+            <h3>{{ post.title }}</h3>
+            <p class="bookmark-excerpt">{{ post.content.slice(0, 80) }}...</p>
+          </div>
+          <button class="secondary-btn">보기</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="bookmark-empty" v-else>
+      <div class="bookmark-header">
+        <h2>북마크한 게시글이 없습니다</h2>
+        <p>게시판에서 게시글을 북마크하면 여기서 모아서 볼 수 있어요.</p>
+      </div>
     </section>
 
     <section class="main-layout">
